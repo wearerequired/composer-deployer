@@ -194,11 +194,21 @@ desc( 'Check that the crontab can be synced safely' );
 task(
 	'wp:crontab:check',
 	function (): void {
+		if ( ! has( 'crontab:jobs' ) ) {
+			return;
+		}
+
 		// Deployer 7 writes crontab lines unescaped or drops jobs, depending on the minor version.
 		// DEPLOYER_VERSION is `master` for Composer installs where deployer/deployer is a dev
 		// dependency, so the presence of quote(), added in Deployer 8, is checked instead.
-		if ( has( 'crontab:jobs' ) && ! \function_exists( 'Deployer\quote' ) ) {
+		if ( ! \function_exists( 'Deployer\quote' ) ) {
 			throw new \Deployer\Exception\ConfigurationException( '`crontab:jobs` requires Deployer 8.' );
+		}
+
+		// The recipe treats any failing `crontab -l` as an empty crontab and would replace it.
+		$error = run( '{{bin/crontab}} -l 2>&1 >/dev/null || true' );
+		if ( '' !== $error && ! str_starts_with( $error, 'no crontab for' ) ) {
+			throw new \Deployer\Exception\ConfigurationException( "Cannot read the crontab: {$error}" );
 		}
 	}
 );
