@@ -2,7 +2,7 @@ name: Coding Standards
 
 on:
   # Checks are required to pass for each PR so we cannot disable them for documentation-only changes.
-  pull_request_target:
+  pull_request:
     branches:
       - master
   push:
@@ -11,37 +11,32 @@ on:
     paths-ignore:
       - '**.md'
 
+permissions:
+  contents: read
+
 jobs:
   check:
-    name: Set up and run linters
+    # Must match the required status check on master.
+    name: PHP_CodeSniffer
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository (push)
-        if: ${{ github.event_name == 'push' }}
-        uses: actions/checkout@v7
-
-      - name: Check out repository (pull_request_target)
-        if: ${{ github.event_name == 'pull_request_target' }}
+      - name: Check out repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
           coverage: none
-          tools: composer
+          tools: composer, cs2pr
 
       - name: Install PHP dependencies
         uses: ramsey/composer-install@v4
 
-      - name: Make Composer packages available globally
-        run: echo "${PWD}/vendor/bin" >> $GITHUB_PATH
-
-      - name: Run linters
-        uses: wearerequired/lint-action@v3
-        with:
-          continue_on_error: false
-          php_codesniffer: true
+      - name: Run PHP_CodeSniffer
+        # Explicit bash enables pipefail, so a crashing phpcs fails the step.
+        shell: bash
+        run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
