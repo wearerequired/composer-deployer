@@ -28,7 +28,7 @@ composer require wearerequired/composer-deployer
 
 ## Configuration
 
-Next to `deploy.php` you should create a `deploy.yml` file in the project root directory. For the supported syntax see [Deployer's documentation](https://deployer.org/docs/7.x/yaml) or the following example:
+Next to `deploy.php` you should create a `deploy.yml` file in the project root directory. For the supported syntax see [Deployer's documentation](https://deployer.org/docs/8.x/yaml) or the following example:
 
 ```yml
 .base: &base
