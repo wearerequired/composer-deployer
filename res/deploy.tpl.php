@@ -9,6 +9,7 @@
 namespace Deployer;
 
 require 'recipe/common.php';
+require 'contrib/crontab.php';
 
 // Default options.
 set(
@@ -38,6 +39,12 @@ set(
 
 		throw new \Deployer\Exception\ConfigurationException( 'Please specify `labels.stage`.' );
 	}
+);
+// Stages usually share one SSH user and therefore one crontab. Without a per-stage
+// identifier, deploying staging would replace the production jobs.
+set(
+	'crontab:identifier',
+	fn(): string => get( 'application' ) . '-' . get( 'stage' )
 );
 
 // Load options and hosts from inventory.
@@ -183,10 +190,49 @@ task(
 	}
 );
 
+desc( 'Check that the crontab can be synced safely' );
+task(
+	'wp:crontab:check',
+	function (): void {
+		if ( ! has( 'crontab:jobs' ) ) {
+			return;
+		}
+
+		// Deployer 7 writes crontab lines unescaped or drops jobs, depending on the minor version.
+		// DEPLOYER_VERSION is `master` for Composer installs where deployer/deployer is a dev
+		// dependency, so the presence of quote(), added in Deployer 8, is checked instead.
+		if ( ! \function_exists( 'Deployer\quote' ) ) {
+			throw new \Deployer\Exception\ConfigurationException( '`crontab:jobs` requires Deployer 8.' );
+		}
+
+		// The recipe treats any failing `crontab -l` as an empty crontab and would replace it.
+		$error = run( '{{bin/crontab}} -l 2>&1 >/dev/null || true' );
+		if ( '' !== $error && ! str_starts_with( $error, 'no crontab for' ) ) {
+			throw new \Deployer\Exception\ConfigurationException( "Cannot read the crontab: {$error}" );
+		}
+	}
+);
+
+desc( 'Sync crontab jobs' );
+task(
+	'wp:crontab',
+	function (): void {
+		if ( ! has( 'crontab:jobs' ) ) {
+			return;
+		}
+
+		// Keeps a standalone `dep wp:crontab` safe; during `deploy` the check already ran first.
+		invoke( 'wp:crontab:check' );
+		invoke( 'crontab:sync' );
+	}
+);
+
 desc( 'Deploy your project' );
 task(
 	'deploy',
 	[
+		// Checks run before the new release goes live, so a failure leaves it untouched.
+		'wp:crontab:check',
 		'deploy:prepare',
 		'deploy:vendors',
 		'wp:install',
@@ -196,6 +242,7 @@ task(
 		'wp:opcache_clear',
 		'wp:upgrade_db',
 		'wp:post_rollout',
+		'wp:crontab',
 		'deploy:unlock',
 		'deploy:cleanup',
 		'deploy:success',
