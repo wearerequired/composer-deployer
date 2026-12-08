@@ -2,7 +2,7 @@ name: Coding Standards
 
 on:
   # Checks are required to pass for each PR so we cannot disable them for documentation-only changes.
-  pull_request_target:
+  pull_request:
     branches:
       - master
   push:
@@ -11,21 +11,21 @@ on:
     paths-ignore:
       - '**.md'
 
+permissions:
+  contents: read
+  # lint-action reports its results as a check run.
+  checks: write
+
 jobs:
   check:
     name: Set up and run linters
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository (push)
-        if: ${{ github.event_name == 'push' }}
-        uses: actions/checkout@v7
-
-      - name: Check out repository (pull_request_target)
-        if: ${{ github.event_name == 'pull_request_target' }}
+      - name: Check out repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
