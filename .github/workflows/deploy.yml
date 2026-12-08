@@ -4,7 +4,7 @@
 #
 #  jobs:
 #    deploy:
-#      uses: wearerequired/composer-deployer/.github/workflows/deploy.yml@v1
+#      uses: wearerequired/composer-deployer/.github/workflows/deploy.yml@v2
 #      secrets: inherit
 
 name: Deploy
@@ -55,7 +55,7 @@ jobs:
 
       - name: Send init Slack notification
         id: slack
-        uses: wearerequired/slack-messaging-action@b8d341605efb42cb7ca093a88faaffee59176928 # v3.0.0
+        uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ secrets.SLACK_CHANNEL }}
@@ -93,21 +93,21 @@ jobs:
           env: ${{ env.ENVIRONMENT }}
 
       - name: Checkout project repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           clean: false
           persist-credentials: false
           path: ${{ inputs.project_working_directory }}
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@6d7209f44a25a59e904b1ee9f3b0c33ab2cd888d # v2.29.0
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: "8.2"
+          php-version: "8.4"
           coverage: none
 
       - name: Set up Deployer
         run: |
-          composer global require deployer/deployer:v7.5.8
+          composer global require deployer/deployer:v8.0.5
           echo "$(composer global config bin-dir --absolute --quiet)" >> $GITHUB_PATH
 
       - name: Set up SSH
@@ -129,7 +129,7 @@ jobs:
         run: echo "TIMESTAMP=$(date +'%s')" >> $GITHUB_ENV
 
       - name: Send start Slack notification
-        uses: wearerequired/slack-messaging-action@b8d341605efb42cb7ca093a88faaffee59176928 # v3.0.0
+        uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ secrets.SLACK_CHANNEL }}
@@ -197,7 +197,7 @@ jobs:
 
       - name: Send success Slack notification
         if: ${{ success() }}
-        uses: wearerequired/slack-messaging-action@b8d341605efb42cb7ca093a88faaffee59176928 # v3.0.0
+        uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ secrets.SLACK_CHANNEL }}
@@ -240,7 +240,7 @@ jobs:
 
       - name: Send failure Slack notification
         if: ${{ failure() }}
-        uses: wearerequired/slack-messaging-action@b8d341605efb42cb7ca093a88faaffee59176928 # v3.0.0
+        uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ secrets.SLACK_CHANNEL }}
@@ -283,7 +283,7 @@ jobs:
 
       - name: Send cancelled Slack notification
         if: ${{ cancelled() }}
-        uses: wearerequired/slack-messaging-action@b8d341605efb42cb7ca093a88faaffee59176928 # v3.0.0
+        uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ secrets.SLACK_CHANNEL }}
