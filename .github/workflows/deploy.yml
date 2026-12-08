@@ -10,9 +10,8 @@
 # Deployments are tracked in the GitHub environments `staging`, `testing` and `production`,
 # selected by branch. Each environment needs an `ENVIRONMENT_URL` variable.
 #
-# The Slack channel is read from the `SLACK_CHANNEL` variable. A `SLACK_CHANNEL` secret is still
-# supported, but GitHub masks secret values, so a channel name that is part of the environment URL
-# prevents the URL from being set on the deployment.
+# The Slack channel should be set as `SLACK_CHANNEL` variable rather than secret: GitHub masks secret
+# values, so a channel name that is part of the environment URL prevents the URL from being set.
 
 name: Deploy
 
@@ -36,6 +35,7 @@ jobs:
       LANG: en_US.utf8
       ENVIRONMENT: *environment
       ENVIRONMENT_URL: ${{ vars.ENVIRONMENT_URL }}
+      SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
     defaults:
       run:
         shell: bash
@@ -59,7 +59,7 @@ jobs:
         uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
-          channel: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+          channel: ${{ env.SLACK_CHANNEL }}
           payload: >-
             {
               "icon_emoji": ":rocket:",
@@ -124,7 +124,7 @@ jobs:
         uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
-          channel: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+          channel: ${{ env.SLACK_CHANNEL }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
@@ -192,7 +192,7 @@ jobs:
         uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
-          channel: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+          channel: ${{ env.SLACK_CHANNEL }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
@@ -235,7 +235,7 @@ jobs:
         uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
-          channel: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+          channel: ${{ env.SLACK_CHANNEL }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
@@ -278,7 +278,7 @@ jobs:
         uses: wearerequired/slack-messaging-action@4e112002584ab9c2fb24da13262a138fe0c88afe # v4.0.0
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
-          channel: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+          channel: ${{ env.SLACK_CHANNEL }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
