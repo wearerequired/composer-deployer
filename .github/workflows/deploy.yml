@@ -6,6 +6,9 @@
 #    deploy:
 #      uses: wearerequired/composer-deployer/.github/workflows/deploy.yml@v2
 #      secrets: inherit
+#
+# Deployments are tracked in the GitHub environments `staging`, `testing` and `production`,
+# selected by branch. Each environment needs an `ENVIRONMENT_URL` variable.
 
 name: Deploy
 
@@ -17,17 +20,18 @@ on:
         type: string
         default: ./project-repository
 
-env:
-  ENVIRONMENT_URL: ${{ secrets.ENVIRONMENT_URL }}
-  ENVIRONMENT: staging
-
 jobs:
 
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
+    environment:
+      name: &environment ${{ github.ref_name == 'production' && 'production' || github.ref_name == 'testing' && 'testing' || 'staging' }}
+      url: ${{ vars.ENVIRONMENT_URL }}
     env:
       LANG: en_US.utf8
+      ENVIRONMENT: *environment
+      ENVIRONMENT_URL: ${{ vars.ENVIRONMENT_URL }}
     defaults:
       run:
         shell: bash
@@ -45,13 +49,6 @@ jobs:
           echo "BRANCH=$BRANCH" >> $GITHUB_ENV
           echo "SHA_SHORT=$SHA_SHORT" >> $GITHUB_ENV
           echo "CHECK_RUN_ID=$CHECK_RUN_ID" >> $GITHUB_ENV
-          if [ "$BRANCH" == "production" ]; then
-            echo "ENVIRONMENT=production" >> $GITHUB_ENV
-            echo "ENVIRONMENT_URL=${{ secrets.ENVIRONMENT_URL_PRODUCTION }}" >> $GITHUB_ENV
-          elif [ "$BRANCH" == "testing" ]; then
-              echo "ENVIRONMENT=testing" >> $GITHUB_ENV
-              echo "ENVIRONMENT_URL=${{ secrets.ENVIRONMENT_URL_TESTING }}" >> $GITHUB_ENV
-          fi;
 
       - name: Send init Slack notification
         id: slack
@@ -82,15 +79,6 @@ jobs:
                 }
               ]
             }
-
-      - name: Set GitHub deployment status
-        if: ${{ github.event_name != 'deployment' }}
-        uses: bobheadxi/deployments@648679e8e4915b27893bd7dbc35cb504dc915bc8 # v1.5.0
-        id: deployment
-        with:
-          step: start
-          token: ${{ secrets.GITHUB_TOKEN }}
-          env: ${{ env.ENVIRONMENT }}
 
       - name: Checkout project repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -310,25 +298,3 @@ jobs:
                 }
               ]
             }
-
-      - name: Update GitHub deployment status (deployment event)
-        uses: bobheadxi/deployments@648679e8e4915b27893bd7dbc35cb504dc915bc8 # v1.5.0
-        if: ${{ github.event_name == 'deployment' && always() }}
-        with:
-          step: finish
-          token: ${{ secrets.GITHUB_TOKEN }}
-          env: ${{ env.ENVIRONMENT }}
-          status: ${{ job.status }}
-          env_url: ${{ env.ENVIRONMENT_URL }}
-          deployment_id: ${{ github.event.deployment.id }}
-
-      - name: Update GitHub deployment status (push event)
-        uses: bobheadxi/deployments@648679e8e4915b27893bd7dbc35cb504dc915bc8 # v1.5.0
-        if: ${{ github.event_name != 'deployment' && always() }}
-        with:
-          step: finish
-          token: ${{ secrets.GITHUB_TOKEN }}
-          env: ${{ env.ENVIRONMENT }}
-          status: ${{ job.status }}
-          env_url: ${{ env.ENVIRONMENT_URL }}
-          deployment_id: ${{ steps.deployment.outputs.deployment_id }}
