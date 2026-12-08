@@ -86,6 +86,7 @@ The jobs are written into a section delimited by `###< {{application}}-{{stage}}
 > [!IMPORTANT]
 > * Requires Deployer 8, which the reusable workflow uses from `v2`. Older versions fail the deployment if `crontab:jobs` is set.
 > * Jobs are only written for hosts that define `crontab:jobs`. Defining them on `production` only leaves `staging` without cron jobs.
+> * Cron mails any output of a job to `MAILTO`, if set. To keep the output without mails, append it to a log file, e.g. `>> {{deploy_path}}/shared/cron.log 2>&1`.
 > * `%` must be escaped as `\%` because cron treats it as a newline.
 > * Manual changes inside the managed section are overwritten on the next deployment.
 > * Removing `crontab:jobs` from a host does not remove its section. Remove it manually via `crontab -e`.
