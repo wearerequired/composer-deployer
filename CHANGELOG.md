@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- The reusable workflow now deploys with Deployer v8 on PHP 8.4. Use `deploy.yml@v2` to opt in, `@v1` keeps Deployer v7.  
+  Custom tasks may need changes, see [Deployer's upgrade documentation](https://deployer.org/docs/8.x/UPGRADE#upgrade-from-7x-to-8x).
+- Update the GitHub Actions used by the reusable workflow to their latest versions.
 - Update `deploy.php` template to support Deployer v7. v6 is no longer supported.  
   To migrate from v6 to v7 see [Deployer's upgrade documentation](https://deployer.org/docs/7.x/UPGRADE#upgrade-from-6x-to-7x).
 - Add [reusable workflow](./.github/workflows/deploy.yml) for GitHub which can be used for deployments.
