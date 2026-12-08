@@ -16,7 +16,7 @@ composer require wearerequired/composer-deployer
 
 ## Features
 
-* Supports for Deployer v7.
+* Supports Deployer v8.
 * Creates `deploy.php` in project root directory.
 * Defines a `deploy` task to deploy a project.
 * Installs and updates WordPress translations via WP-CLI if `wp_languages` option is set.
