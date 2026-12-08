@@ -13,11 +13,12 @@ on:
 
 permissions:
   contents: read
+  # lint-action reports its results as a check run.
+  checks: write
 
 jobs:
   check:
-    # Must match the required status check on master.
-    name: PHP_CodeSniffer
+    name: Set up and run linters
     runs-on: ubuntu-latest
 
     steps:
@@ -31,12 +32,16 @@ jobs:
         with:
           php-version: "8.4"
           coverage: none
-          tools: composer, cs2pr
+          tools: composer
 
       - name: Install PHP dependencies
         uses: ramsey/composer-install@v4
 
-      - name: Run PHP_CodeSniffer
-        # Explicit bash enables pipefail, so a crashing phpcs fails the step.
-        shell: bash
-        run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
+      - name: Make Composer packages available globally
+        run: echo "${PWD}/vendor/bin" >> $GITHUB_PATH
+
+      - name: Run linters
+        uses: wearerequired/lint-action@v3
+        with:
+          continue_on_error: false
+          php_codesniffer: true
