@@ -24,6 +24,7 @@ set(
 );
 set( 'keep_releases', 3 );
 set( 'wordpress', true );
+set( 'wp_translations_skip_plugins', [ 'wordpress-seo' ] );
 set(
 	'bin/wp',
 	fn(): string => which( 'wp' )
@@ -91,9 +92,11 @@ task(
 			'{{release_or_current_path}}',
 			function (): void {
 				$wp_languages = implode( ' ', get( 'wp_languages' ) );
-				run( "{{bin/wp}} language core install {$wp_languages} --skip-plugins=wordpress-seo" );
-				run( "{{bin/wp}} language plugin install --all {$wp_languages} --format=csv --skip-plugins=wordpress-seo" );
-				run( "{{bin/wp}} language theme install --all {$wp_languages} --format=csv --skip-plugins=wordpress-seo" );
+				$skip_plugins = get( 'wp_translations_skip_plugins' );
+				$skip_plugins = $skip_plugins ? ' --skip-plugins=' . implode( ',', $skip_plugins ) : '';
+				run( "{{bin/wp}} language core install {$wp_languages}{$skip_plugins}" );
+				run( "{{bin/wp}} language plugin install --all {$wp_languages} --format=csv{$skip_plugins}" );
+				run( "{{bin/wp}} language theme install --all {$wp_languages} --format=csv{$skip_plugins}" );
 			}
 		);
 	}

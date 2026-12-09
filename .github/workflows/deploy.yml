@@ -22,6 +22,17 @@ on:
         description: Relative path under $GITHUB_WORKSPACE to place the project repository.
         type: string
         default: ./project-repository
+    # Declared so that callers from other organizations, which cannot use `secrets: inherit`,
+    # can pass them explicitly.
+    secrets:
+      SLACK_BOT_TOKEN:
+        required: false
+      SLACK_CHANNEL:
+        required: false
+      DEPLOYER_SSH_PRIVATE_KEY:
+        required: false
+      DEPLOYER_SSH_KNOWN_HOSTS:
+        required: false
 
 jobs:
 
@@ -36,6 +47,8 @@ jobs:
       ENVIRONMENT: *environment
       ENVIRONMENT_URL: ${{ vars.ENVIRONMENT_URL }}
       SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+      # Takes precedence over the channel name, e.g. for channels the bot cannot look up by name.
+      SLACK_CHANNEL_ID: ${{ vars.SLACK_CHANNEL_ID }}
     defaults:
       run:
         shell: bash
@@ -60,6 +73,7 @@ jobs:
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ env.SLACK_CHANNEL }}
+          channel_id: ${{ env.SLACK_CHANNEL_ID }}
           payload: >-
             {
               "icon_emoji": ":rocket:",
@@ -125,6 +139,7 @@ jobs:
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ env.SLACK_CHANNEL }}
+          channel_id: ${{ env.SLACK_CHANNEL_ID }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
@@ -193,6 +208,7 @@ jobs:
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ env.SLACK_CHANNEL }}
+          channel_id: ${{ env.SLACK_CHANNEL_ID }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
@@ -236,6 +252,7 @@ jobs:
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ env.SLACK_CHANNEL }}
+          channel_id: ${{ env.SLACK_CHANNEL_ID }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
@@ -279,6 +296,7 @@ jobs:
         with:
           bot_token: ${{ secrets.SLACK_BOT_TOKEN }}
           channel: ${{ env.SLACK_CHANNEL }}
+          channel_id: ${{ env.SLACK_CHANNEL_ID }}
           message_id: ${{ steps.slack.outputs.message_id }}
           payload: >-
             {
